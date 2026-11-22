@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Окно статистики: показатели рассчитывает StatisticsService по данным базы. -->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ru.mirea.dentalclinic.fx.controller.StatisticsController"
+      styleClass="form" spacing="12">
+    <Label text="Статистика клиники" styleClass="form-title"/>
+    <Label fx:id="updatedLabel" styleClass="hint-label"/>
+
+    <TableView fx:id="statisticsTable" styleClass="data-table" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="nameColumn" text="Показатель" prefWidth="360"/>
+            <TableColumn fx:id="valueColumn" text="Значение" prefWidth="220"/>
+        </columns>
+    </TableView>
+
+    <HBox styleClass="form-buttons">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Обновить" onAction="#onRefresh"/>
+        <Button fx:id="closeButton" text="Закрыть" cancelButton="true" onAction="#onClose"
+                styleClass="button-primary"/>
+    </HBox>
+    <padding>
+        <Insets top="20" right="24" bottom="20" left="24"/>
+    </padding>
+</VBox>

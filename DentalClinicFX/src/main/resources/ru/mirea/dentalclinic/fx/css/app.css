@@ -1,0 +1,323 @@
+/* =====================================================================
+   Оформление JavaFX-приложения "Стоматологическая клиника" (КР №2).
+   Цвета заданы переменными в .root и используются во всех окнах.
+   ===================================================================== */
+
+.root {
+    -color-primary: #1f6f8b;
+    -color-primary-dark: #17566c;
+    -color-danger: #c0392b;
+    -color-danger-dark: #992d22;
+    -color-bg: #f3f6f8;
+    -color-surface: #ffffff;
+    -color-border: #d5dde3;
+    -color-text: #1e2a32;
+    -color-muted: #5f6f7a;
+    -color-error-bg: #fdecea;
+
+    -fx-font-family: "Segoe UI", "Helvetica Neue", "DejaVu Sans", sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text;
+    -fx-background-color: -color-bg;
+}
+
+/* ---------- Шапка и основные контейнеры ---------- */
+
+.app-header {
+    -fx-background-color: -color-primary;
+    -fx-padding: 14 20 14 20;
+    -fx-spacing: 18;
+    -fx-alignment: center-left;
+}
+
+.app-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.app-subtitle,
+.header-caption {
+    -fx-text-fill: #d6ebf2;
+}
+
+.header-caption {
+    -fx-font-size: 11px;
+}
+
+.connection-label {
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+}
+
+.header-info {
+    -fx-alignment: center-right;
+}
+
+.main-tabs > .tab-header-area > .headers-region > .tab {
+    -fx-padding: 6 16 6 16;
+}
+
+.main-tabs > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primary;
+}
+
+.page {
+    -fx-padding: 14 16 16 16;
+}
+
+.toolbar {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.content-split {
+    -fx-background-color: transparent;
+    -fx-padding: 10 0 0 0;
+}
+
+.related-box {
+    -fx-spacing: 8;
+    -fx-padding: 10 0 0 0;
+}
+
+.section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primary-dark;
+    -fx-padding: 6 0 2 0;
+}
+
+.count-label,
+.hint-label {
+    -fx-text-fill: -color-muted;
+}
+
+.hint-warning {
+    -fx-text-fill: -color-danger;
+}
+
+/* ---------- Кнопки основных действий ---------- */
+
+.button {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #e8eff3;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.button-primary {
+    -fx-background-color: -color-primary;
+    -fx-border-color: -color-primary;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button-primary:hover {
+    -fx-background-color: -color-primary-dark;
+}
+
+.button-danger {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-danger;
+    -fx-text-fill: -color-danger;
+}
+
+.button-danger:hover {
+    -fx-background-color: -color-danger;
+    -fx-text-fill: white;
+}
+
+.dialog-pane .button-danger {
+    -fx-background-color: -color-danger;
+    -fx-text-fill: white;
+}
+
+.button-header {
+    -fx-background-color: white;
+    -fx-border-color: white;
+    -fx-text-fill: -color-primary;
+    -fx-font-weight: bold;
+}
+
+.button-header:hover {
+    -fx-background-color: #e3f1f6;
+}
+
+.button-link {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -color-primary;
+    -fx-underline: true;
+}
+
+.button-link:hover {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Панель поиска и фильтров ---------- */
+
+.filter-panel {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 10 12 10 12;
+    -fx-hgap: 12;
+    -fx-vgap: 8;
+}
+
+.filter-field {
+    -fx-spacing: 3;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-muted;
+}
+
+/* ---------- Таблицы ---------- */
+
+.data-table {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+}
+
+.data-table .column-header {
+    -fx-background-color: #e7eef2;
+    -fx-font-weight: bold;
+}
+
+.data-table .table-row-cell:selected {
+    -fx-background-color: -color-primary;
+}
+
+.data-table .table-row-cell:selected .table-cell {
+    -fx-text-fill: white;
+}
+
+.column-number {
+    -fx-alignment: center-right;
+}
+
+.status-created {
+    -fx-text-fill: #2c6fbb;
+}
+
+.status-confirmed {
+    -fx-text-fill: #1e8449;
+    -fx-font-weight: bold;
+}
+
+.status-completed {
+    -fx-text-fill: #5f6f7a;
+}
+
+.status-cancelled,
+.status-no-show {
+    -fx-text-fill: -color-danger;
+}
+
+/* ---------- Карточка выбранной записи ---------- */
+
+.details-scroll {
+    -fx-background-color: transparent;
+    -fx-background: -color-surface;
+    -fx-border-color: -color-border;
+}
+
+.details-panel {
+    -fx-padding: 10 12 10 12;
+    -fx-spacing: 12;
+}
+
+.details-card {
+    -fx-background-color: #f7fafb;
+    -fx-border-color: #e3e9ed;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 12 10 12;
+    -fx-spacing: 4;
+}
+
+.details-key {
+    -fx-text-fill: -color-muted;
+}
+
+.details-value {
+    -fx-font-weight: bold;
+}
+
+/* ---------- Формы ввода и диалоги ---------- */
+
+.form {
+    -fx-background-color: -color-surface;
+    -fx-spacing: 14;
+}
+
+.form-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-primary-dark;
+}
+
+.form-grid {
+    -fx-hgap: 12;
+    -fx-vgap: 10;
+}
+
+.form-grid .field-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text;
+}
+
+.form-buttons {
+    -fx-spacing: 10;
+    -fx-alignment: center-right;
+}
+
+.text-field,
+.text-area,
+.combo-box,
+.date-picker {
+    -fx-background-radius: 4;
+}
+
+.text-field:focused,
+.text-area:focused,
+.combo-box:focused,
+.date-picker:focused {
+    -fx-border-color: -color-primary;
+    -fx-border-radius: 4;
+}
+
+/* ---------- Состояние ошибки ---------- */
+
+.field-error,
+.field-error:focused {
+    -fx-border-color: -color-danger;
+    -fx-border-width: 2;
+    -fx-border-radius: 4;
+    -fx-background-color: -color-error-bg;
+}
+
+.error-label {
+    -fx-background-color: -color-error-bg;
+    -fx-border-color: -color-danger;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: -color-danger-dark;
+    -fx-padding: 8 10 8 10;
+    -fx-max-width: infinity;
+}
