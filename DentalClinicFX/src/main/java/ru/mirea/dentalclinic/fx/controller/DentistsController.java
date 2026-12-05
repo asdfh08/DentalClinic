@@ -3,7 +3,19 @@ package ru.mirea.dentalclinic.fx.controller;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ComboBox;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import ru.mirea.dentalclinic.fx.Combos;
+import ru.mirea.dentalclinic.fx.CreationDialogs;
+import java.util.List;
+import ru.mirea.dentalclinic.model.Branch;
+import ru.mirea.dentalclinic.service.BranchService;
+import ru.mirea.dentalclinic.repository.BranchRepository;
+import java.util.Locale;
 import javafx.scene.control.Label;
+import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.stage.Window;
@@ -32,6 +44,11 @@ public class DentistsController {
     private final ObservableList<Dentist> dentists = FXCollections.observableArrayList();
     private final ObservableList<Appointment> dentistAppointments = FXCollections.observableArrayList();
 
+    private final FilteredList<Dentist> filtered = new FilteredList<>(dentists, value -> true);
+    @FXML private TextField searchField;
+    @FXML private ComboBox<Specialization> specializationFilter;
+    @FXML private ComboBox<Branch> branchFilter;
+    @FXML private TableColumn<Dentist, String> branchColumn;
     @FXML
     private Label dentistsCountLabel;
     @FXML
@@ -68,11 +85,17 @@ public class DentistsController {
 
     @FXML
     private void initialize() {
+        deleteButton.disableProperty().bind(dentistsTable.getSelectionModel().selectedItemProperty().isNull());
         TableColumns.value(nameColumn, Dentist::getFullName);
         TableColumns.titled(specializationColumn, Dentist::getSpecialization, Specialization::getTitle);
         TableColumns.value(cabinetColumn, Dentist::getCabinet);
         TableColumns.value(phoneColumn, Dentist::getPhone);
-        dentistsTable.setItems(dentists);
+        SortedList<Dentist> sorted = new SortedList<>(filtered);
+        sorted.comparatorProperty().bind(dentistsTable.comparatorProperty());
+        dentistsTable.setItems(sorted);
+        Combos.withAll(specializationFilter, List.of(Specialization.values()), Specialization::getTitle, "Все специализации");
+        searchField.textProperty().addListener((o, a, b) -> applyFilter());
+        specializationFilter.valueProperty().addListener((o, a, b) -> applyFilter());
         dentistsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         TableColumns.dateTime(timeColumn, Appointment::getAppointmentTime);
@@ -86,14 +109,20 @@ public class DentistsController {
         dentistsTable.getSelectionModel().selectedItemProperty()
                 .addListener((obs, oldValue, dentist) -> showAppointments(dentist));
 
+        TableColumns.value(branchColumn, Dentist::getBranchName);
+        Combos.withAll(branchFilter, new BranchService(new BranchRepository()).findAll(), Branch::toString, "Все филиалы");
+        branchFilter.valueProperty().addListener((o, a, b) -> applyFilter());
         refresh();
     }
 
     public void refresh() {
         Dialogs.run(window(), "Не удалось загрузить врачей", () -> {
+            Branch selectedBranch = branchFilter.getValue();
+            Combos.withAll(branchFilter, new BranchService(new BranchRepository()).findAll(), Branch::toString, "Все филиалы");
+            branchFilter.getItems().stream().filter(b -> b != null && selectedBranch != null && b.id() == selectedBranch.id()).findFirst().ifPresent(branchFilter::setValue);
             Dentist selected = dentistsTable.getSelectionModel().getSelectedItem();
             dentists.setAll(dentistService.findAll());
-            dentistsCountLabel.setText("Врачей: " + dentists.size());
+            applyFilter();
             if (selected != null) {
                 dentists.stream()
                         .filter(dentist -> dentist.getId() == selected.getId())
@@ -126,5 +155,48 @@ public class DentistsController {
 
     private Window window() {
         return dentistsTable.getScene() == null ? null : dentistsTable.getScene().getWindow();
+    }
+
+    private void applyFilter() {
+        String query = searchField.getText().trim().toLowerCase(Locale.ROOT);
+        filtered.setPredicate(value -> (value.getFullName() + " " + value.getPhone() + " " + value.getBranchName()).toLowerCase(Locale.ROOT).contains(query)
+                && (specializationFilter.getValue() == null || value.getSpecialization() == specializationFilter.getValue())
+                && (branchFilter.getValue() == null || java.util.Objects.equals(value.getBranchId(), branchFilter.getValue().id())));
+        dentistsCountLabel.setText("Показано " + filtered.size() + " из " + dentists.size());
+        if (!filtered.contains(dentistsTable.getSelectionModel().getSelectedItem())) {
+            dentistsTable.getSelectionModel().clearSelection();
+            showAppointments(null);
+        }
+    }
+
+    @FXML private void onReset() {
+        searchField.clear();
+        specializationFilter.setValue(null);
+        branchFilter.setValue(null);
+    }
+
+    @FXML private Button deleteButton;
+
+    @FXML private void onDelete() {
+        Dentist selected = dentistsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            Dialogs.info(window(), "Удаление", "Сначала выберите строку в таблице");
+            return;
+        }
+        Dialogs.run(window(), "Не удалось удалить", () -> {
+            String message = selected.getFullName();
+
+            if (Dialogs.confirmDelete(window(), "Удалить выбранную запись?", message)) {
+                dentistService.delete(selected.getId());
+                refresh();
+            }
+        });
+    }
+
+    @FXML private void onAdd() {
+        Dialogs.run(window(), "Не удалось открыть форму", () -> {
+            CreationDialogs.dentist(window(), dentistService, new BranchService(new BranchRepository()));
+            refresh();
+        });
     }
 }

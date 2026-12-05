@@ -39,6 +39,16 @@ public abstract class AbstractRepository {
      */
     protected AppException translate(SQLException e, String action) {
         String state = e.getSQLState();
+        if ("23505".equals(state)) {
+            return new BusinessException("такие данные уже существуют. Проверьте телефон, e-mail или название и адрес филиала");
+        }
+        if ("23503".equals(state)) {
+            return new BusinessException("операция невозможна из-за связанных данных. "
+                    + "Филиал с врачами и врача с приёмами удалить нельзя. "
+                    + "При добавлении обновите списки и выберите существующие записи");
+        }
+        if ("22001".equals(state))
+            return new BusinessException("введённый текст слишком длинный. Сократите значение поля");
         if (state != null && state.startsWith("23")) {
             return new BusinessException("база данных отклонила операцию (" + action
                     + "): нарушено ограничение целостности. " + e.getMessage());

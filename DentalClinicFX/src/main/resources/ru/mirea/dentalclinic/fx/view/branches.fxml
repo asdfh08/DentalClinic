@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+ fx:controller="ru.mirea.dentalclinic.fx.controller.BranchesController" styleClass="page">
+ <top><VBox>
+ <HBox styleClass="toolbar"><Label text="Филиалы клиники" styleClass="section-title"/>
+ <Region HBox.hgrow="ALWAYS"/><Label fx:id="countLabel"/>
+ <Button fx:id="deleteButton" text="Удалить" onAction="#onDelete" styleClass="button-danger"/>
+            <Button text="Добавить филиал" onAction="#onAdd" styleClass="button-primary"/>
+ <Button text="Обновить" onAction="#refresh"/></HBox>
+ <HBox spacing="12" styleClass="filter-panel">
+ <TextField fx:id="nameFilter" promptText="Название филиала" prefWidth="260"/>
+ <TextField fx:id="addressFilter" promptText="Адрес" prefWidth="400"/>
+ <Button text="Сбросить" onAction="#onReset"/></HBox>
+ </VBox></top>
+ <center><TableView fx:id="branchesTable" styleClass="data-table"><columns>
+ <TableColumn fx:id="nameColumn" text="Название" prefWidth="250"/>
+ <TableColumn fx:id="addressColumn" text="Адрес" prefWidth="500"/>
+ <TableColumn fx:id="phoneColumn" text="Телефон" prefWidth="200"/>
+ </columns><placeholder><Label text="Филиалы не найдены"/></placeholder></TableView></center>
+</BorderPane>

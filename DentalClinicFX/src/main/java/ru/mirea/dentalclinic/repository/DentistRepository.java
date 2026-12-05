@@ -19,7 +19,7 @@ import java.util.Optional;
  */
 public class DentistRepository extends AbstractRepository implements CrudRepository<Dentist> {
 
-    private static final String COLUMNS = "id, full_name, phone, specialization, cabinet";
+    private static final String COLUMNS = "id, full_name, phone, specialization, cabinet, branch_id, (SELECT name || ' - ' || address FROM branches WHERE branches.id = dentists.branch_id) AS branch_name";
 
     @Override
     protected String tableName() {
@@ -28,7 +28,7 @@ public class DentistRepository extends AbstractRepository implements CrudReposit
 
     @Override
     public int save(Dentist dentist) {
-        String sql = "INSERT INTO dentists (full_name, phone, specialization, cabinet) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO dentists (full_name, phone, specialization, cabinet, branch_id) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection connection = DatabaseManager.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -37,6 +37,7 @@ public class DentistRepository extends AbstractRepository implements CrudReposit
             statement.setString(2, dentist.getPhone());
             statement.setString(3, dentist.getSpecialization().getTitle());
             statement.setInt(4, dentist.getCabinet());
+            statement.setObject(5, dentist.getBranchId(), java.sql.Types.INTEGER);
             statement.executeUpdate();
 
             try (ResultSet keys = statement.getGeneratedKeys()) {
@@ -86,7 +87,7 @@ public class DentistRepository extends AbstractRepository implements CrudReposit
 
     @Override
     public boolean update(Dentist dentist) {
-        String sql = "UPDATE dentists SET full_name = ?, phone = ?, specialization = ?, cabinet = ? WHERE id = ?";
+        String sql = "UPDATE dentists SET full_name = ?, phone = ?, specialization = ?, cabinet = ?, branch_id = ? WHERE id = ?";
 
         try (Connection connection = DatabaseManager.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -95,7 +96,8 @@ public class DentistRepository extends AbstractRepository implements CrudReposit
             statement.setString(2, dentist.getPhone());
             statement.setString(3, dentist.getSpecialization().getTitle());
             statement.setInt(4, dentist.getCabinet());
-            statement.setInt(5, dentist.getId());
+            statement.setObject(5, dentist.getBranchId(), java.sql.Types.INTEGER);
+            statement.setInt(6, dentist.getId());
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             throw translate(e, "обновить врача");
@@ -137,12 +139,16 @@ public class DentistRepository extends AbstractRepository implements CrudReposit
     }
 
     private Dentist map(ResultSet resultSet) throws SQLException {
-        return new Dentist(
+        Dentist dentist = new Dentist(
                 resultSet.getInt("id"),
                 resultSet.getString("full_name"),
                 resultSet.getString("phone"),
                 Specialization.fromDatabase(resultSet.getString("specialization")),
                 resultSet.getInt("cabinet")
         );
+        dentist.setBranchId((Integer) resultSet.getObject("branch_id"));
+        String branch = resultSet.getString("branch_name");
+        if (branch != null) dentist.setBranchName(branch);
+        return dentist;
     }
 }

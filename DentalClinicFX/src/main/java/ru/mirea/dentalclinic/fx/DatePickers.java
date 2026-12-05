@@ -36,7 +36,8 @@ public final class DatePickers {
             return null;
         }
         try {
-            return LocalDate.parse(text.trim(), Formats.DATE);
+            return LocalDate.parse(text.trim(), java.time.format.DateTimeFormatter.ofPattern("dd.MM.uuuu")
+                    .withResolverStyle(java.time.format.ResolverStyle.STRICT));
         } catch (DateTimeParseException e) {
             return null;
         }

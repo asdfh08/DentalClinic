@@ -10,7 +10,6 @@ import ru.mirea.dentalclinic.repository.PatientRepository;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * Слой Service для пациентов: проверка данных и бизнес-правила.
@@ -18,9 +17,6 @@ import java.util.regex.Pattern;
  */
 public class PatientService {
 
-    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?\\d{10,15}$");
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[\\w.+-]+@[\\w-]+\\.[A-Za-z]{2,}$");
-    private static final Pattern NAME_PATTERN = Pattern.compile("^[А-Яа-яЁёA-Za-z\\s\\-]{3,120}$");
     private static final int MAX_AGE = 120;
 
     private final PatientRepository patientRepository;
@@ -79,7 +75,8 @@ public class PatientService {
                     + ": у него есть активные записи на приём (" + activeAppointments + " шт.)."
                     + " Сначала отмените или завершите их");
         }
-        patientRepository.deleteById(id);
+        if (!patientRepository.deleteById(id))
+            throw new BusinessException("пациент уже удалён или у него появились активные записи. Обновите список");
     }
 
     /** Сколько записей всего числится за пациентом (для предупреждения перед удалением). */
@@ -167,42 +164,16 @@ public class PatientService {
     // Проверки данных
     // ------------------------------------------------------------------
 
-    private String normalizeName(String fullName) {
-        if (fullName == null || fullName.isBlank()) {
-            throw new ValidationException("ФИО пациента обязательно для заполнения");
-        }
-        String value = fullName.trim().replaceAll("\\s{2,}", " ");
-        if (!NAME_PATTERN.matcher(value).matches()) {
-            throw new ValidationException("ФИО должно содержать от 3 до 120 букв,"
-                    + " допустимы только буквы, пробел и дефис: " + fullName);
-        }
-        return value;
+    private String normalizeName(String value) {
+        return PersonValidation.fullName(value);
     }
 
-    private String normalizePhone(String phone) {
-        if (phone == null || phone.isBlank()) {
-            throw new ValidationException("телефон пациента обязателен для заполнения");
-        }
-        String value = phone.replaceAll("[\\s()\\-]", "");
-        if (value.startsWith("8") && value.length() == 11) {
-            value = "+7" + value.substring(1);
-        }
-        if (!PHONE_PATTERN.matcher(value).matches()) {
-            throw new ValidationException("телефон должен содержать от 10 до 15 цифр,"
-                    + " например +79001234567. Получено: " + phone);
-        }
-        return value;
+    private String normalizePhone(String value) {
+        return PersonValidation.phone(value);
     }
 
-    private String normalizeEmail(String email) {
-        if (email == null || email.isBlank()) {
-            return null;
-        }
-        String value = email.trim().toLowerCase();
-        if (!EMAIL_PATTERN.matcher(value).matches()) {
-            throw new ValidationException("некорректный e-mail: " + email);
-        }
-        return value;
+    private String normalizeEmail(String value) {
+        return PersonValidation.email(value);
     }
 
     private void validateBirthDate(LocalDate birthDate) {

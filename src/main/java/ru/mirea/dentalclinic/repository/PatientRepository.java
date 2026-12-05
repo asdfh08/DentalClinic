@@ -93,16 +93,30 @@ public class PatientRepository extends AbstractRepository implements CrudReposit
 
     @Override
     public boolean deleteById(int id) {
-        String sql = "DELETE FROM patients WHERE id = ?";
-
-        try (Connection connection = DatabaseManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, id);
-            return statement.executeUpdate() > 0;
-        } catch (SQLException e) {
-            throw translate(e, "удалить пациента");
-        }
+        try (Connection connection = DatabaseManager.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                try (PreparedStatement lock = connection.prepareStatement(
+                        "SELECT id FROM patients WHERE id = ? FOR UPDATE")) {
+                    lock.setInt(1, id);
+                    try (ResultSet ignored = lock.executeQuery()) {
+                        while (ignored.next()) { /* блокировка до завершения транзакции */ }
+                    }
+                }
+                try (PreparedStatement statement = connection.prepareStatement(
+                        "DELETE FROM patients WHERE id = ? AND NOT EXISTS "
+                        + "(SELECT 1 FROM appointments WHERE patient_id = ? AND status IN ('CREATED','CONFIRMED'))")) {
+                    statement.setInt(1, id);
+                    statement.setInt(2, id);
+                    boolean deleted = statement.executeUpdate() > 0;
+                    connection.commit();
+                    return deleted;
+                }
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) { throw translate(e, "удалить пациента"); }
     }
 
     /** Поиск по части ФИО (параметризованный LIKE, без склейки строк). */

@@ -357,6 +357,8 @@ public class AppointmentService {
         if (price == null) {
             return procedureType.getBasePrice();
         }
+        if (price.stripTrailingZeros().scale() > 2)
+            throw new ValidationException("стоимость может содержать максимум два знака после запятой");
         if (price.signum() < 0) {
             throw new ValidationException("стоимость приёма не может быть отрицательной");
         }

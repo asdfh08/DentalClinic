@@ -24,6 +24,9 @@
                 <Label text="База данных" styleClass="header-caption"/>
                 <Label fx:id="connectionLabel" styleClass="connection-label"/>
             </VBox>
+            <VBox minWidth="-Infinity">
+                <Label text="Автосохранение в PostgreSQL" styleClass="app-subtitle"/>
+            </VBox>
             <Button fx:id="statisticsButton" text="Статистика" onAction="#onOpenStatistics"
                     styleClass="button-header" minWidth="-Infinity"/>
         </HBox>
@@ -39,6 +42,7 @@
             <Tab fx:id="dentistsTab" text="Врачи">
                 <fx:include fx:id="dentists" source="dentists.fxml"/>
             </Tab>
+        <Tab fx:id="branchesTab" text="Филиалы"><fx:include fx:id="branches" source="branches.fxml"/></Tab>
         </TabPane>
     </center>
 </BorderPane>

@@ -57,7 +57,7 @@ public final class Combos {
 
     public static String dentist(Dentist dentist) {
         return dentist.getFullName() + " — " + dentist.getSpecialization().getTitle()
-                + ", каб. " + dentist.getCabinet();
+                + ", каб. " + dentist.getCabinet() + ", " + dentist.getBranchName();
     }
 
     public static String procedure(ProcedureType type) {

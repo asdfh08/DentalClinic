@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TableColumn?>
@@ -15,12 +17,22 @@
             fx:controller="ru.mirea.dentalclinic.fx.controller.PatientsController"
             styleClass="page">
     <top>
+        <VBox>
         <HBox styleClass="toolbar">
             <Label text="Пациенты клиники" styleClass="section-title"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="patientsCountLabel" styleClass="count-label"/>
+            <Button fx:id="deleteButton" text="Удалить" onAction="#onDelete" styleClass="button-danger"/>
+            <Button text="Добавить пациента" onAction="#onAdd" styleClass="button-primary"/>
             <Button text="Обновить" onAction="#onRefresh"/>
         </HBox>
+        <HBox spacing="12" styleClass="filter-panel">
+            <TextField fx:id="searchField" promptText="ФИО, телефон, e-mail" prefWidth="260"/>
+            <ComboBox fx:id="categoryFilter" prefWidth="240"/>
+
+            <Button text="Сбросить" onAction="#onReset"/>
+        </HBox>
+        </VBox>
     </top>
     <center>
         <SplitPane orientation="VERTICAL" dividerPositions="0.55" styleClass="content-split">
@@ -34,7 +46,7 @@
                     <TableColumn fx:id="categoryColumn" text="Возрастная категория" prefWidth="200"/>
                 </columns>
                 <placeholder>
-                    <Label text="В базе данных нет пациентов"/>
+                    <Label text="Пациенты не найдены"/>
                 </placeholder>
             </TableView>
             <VBox styleClass="related-box">

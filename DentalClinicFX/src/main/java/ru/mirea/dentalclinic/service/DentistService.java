@@ -10,14 +10,12 @@ import ru.mirea.dentalclinic.repository.AppointmentRepository;
 import ru.mirea.dentalclinic.repository.DentistRepository;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * Слой Service для врачей-стоматологов.
  */
 public class DentistService {
 
-    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?\\d{10,15}$");
     private static final int MIN_CABINET = 1;
     private static final int MAX_CABINET = 500;
 
@@ -31,6 +29,15 @@ public class DentistService {
 
     public Dentist create(String fullName, String phone, Specialization specialization, int cabinet) {
         Dentist dentist = validate(new Dentist(fullName, phone, specialization, cabinet));
+        dentistRepository.save(dentist);
+        return dentist;
+    }
+
+    public Dentist create(String fullName, String phone, Specialization specialization, int cabinet, int branchId) {
+        if (new ru.mirea.dentalclinic.repository.BranchRepository().findAll().stream().noneMatch(b -> b.id() == branchId))
+            throw new ValidationException("выберите существующий филиал");
+        Dentist dentist = validate(new Dentist(fullName, phone, specialization, cabinet));
+        dentist.setBranchId(branchId);
         dentistRepository.save(dentist);
         return dentist;
     }
@@ -71,7 +78,8 @@ public class DentistService {
             throw new BusinessException("нельзя удалить врача " + dentist.getFullName()
                     + ": за ним закреплено записей на приём — " + appointments + " шт.");
         }
-        dentistRepository.deleteById(id);
+        if (!dentistRepository.deleteById(id))
+            throw new EntityNotFoundException("Врач", id);
     }
 
     // ------------------------------------------------------------------
@@ -144,21 +152,15 @@ public class DentistService {
     }
 
     private Dentist validate(Dentist dentist) {
-        if (dentist.getFullName() == null || dentist.getFullName().trim().length() < 3) {
-            throw new ValidationException("ФИО врача обязательно и должно содержать минимум 3 символа");
-        }
-        if (dentist.getSpecialization() == null) {
-            throw new ValidationException("специализация врача обязательна для заполнения");
-        }
-        String normalizedPhone = dentist.getPhone() == null ? "" : dentist.getPhone().replaceAll("[\\s()\\-]", "");
-        if (!PHONE_PATTERN.matcher(normalizedPhone).matches()) {
-            throw new ValidationException("телефон врача должен содержать от 10 до 15 цифр");
-        }
+        String fullName = PersonValidation.fullName(dentist.getFullName());
+        String normalizedPhone = PersonValidation.phone(dentist.getPhone());
+        if (dentist.getSpecialization() == null)
+            throw new ValidationException("выберите специализацию врача");
         if (dentist.getCabinet() < MIN_CABINET || dentist.getCabinet() > MAX_CABINET) {
             throw new ValidationException("номер кабинета должен быть в диапазоне от "
                     + MIN_CABINET + " до " + MAX_CABINET);
         }
-        return new Dentist(dentist.getFullName().trim(), normalizedPhone,
+        return new Dentist(fullName, normalizedPhone,
                 dentist.getSpecialization(), dentist.getCabinet());
     }
 }

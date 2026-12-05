@@ -50,6 +50,7 @@ public class ConsoleApp {
                 case 7 -> safe(analyticsView::showStatistics);
                 case 8 -> safe(analyticsView::exportMenu);
                 case 9 -> safe(analyticsView::showDatabaseTables);
+                case 10 -> safe(new BranchView(reader)::menu);
                 case 0 -> running = false;
                 default -> System.out.println("Ошибка: пункта меню " + choice + " не существует.");
             }
@@ -70,6 +71,7 @@ public class ConsoleApp {
         System.out.println("7. Статистика");
         System.out.println("8. Экспорт данных");
         System.out.println("9. Вывести таблицы базы данных");
+        System.out.println("10. Филиалы (список, добавление, фильтрация)");
         System.out.println("0. Выход");
     }
 

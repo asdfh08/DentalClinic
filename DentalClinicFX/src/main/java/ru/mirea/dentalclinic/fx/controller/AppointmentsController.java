@@ -406,6 +406,7 @@ public class AppointmentsController {
             VBox dentistCard = card("Врач");
             row(dentistCard, "ФИО", dentist.getFullName());
             row(dentistCard, "Специализация", dentist.getSpecialization().getTitle());
+            row(dentistCard, "Филиал", dentist.getBranchName());
             row(dentistCard, "Кабинет", String.valueOf(dentist.getCabinet()));
             row(dentistCard, "Телефон", dentist.getPhone());
         });

@@ -9,6 +9,12 @@ public class Dentist extends Person {
 
     private Specialization specialization;
     private int cabinet;
+    private Integer branchId;
+    private String branchName = "Филиал не указан";
+    public Integer getBranchId() { return branchId; }
+    public void setBranchId(Integer value) { branchId = value; }
+    public String getBranchName() { return branchName; }
+    public void setBranchName(String value) { branchName = value; }
 
     public Dentist(int id, String fullName, String phone, Specialization specialization, int cabinet) {
         super(id, fullName, phone);

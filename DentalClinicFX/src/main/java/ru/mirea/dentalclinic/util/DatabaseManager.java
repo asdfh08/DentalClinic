@@ -48,6 +48,7 @@ public final class DatabaseManager {
 
         // try-with-resources: соединение закрывается автоматически
         try (Connection connection = getConnection()) {
+            DatabaseBootstrap.initialize(connection);
             DatabaseMetaData metaData = connection.getMetaData();
             databaseProduct = metaData.getDatabaseProductName() + " " + metaData.getDatabaseProductVersion();
         } catch (SQLException e) {
@@ -61,7 +62,9 @@ public final class DatabaseManager {
      * Используется JDBC-драйвер PostgreSQL (зависимость org.postgresql:postgresql в pom.xml).
      */
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(url, user, password);
+        Connection connection = DriverManager.getConnection(url, user, password);
+        connection.setAutoCommit(true);
+        return connection;
     }
 
     public static String connectionInfo() {

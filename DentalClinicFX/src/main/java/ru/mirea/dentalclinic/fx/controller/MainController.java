@@ -36,6 +36,8 @@ public class MainController {
     private Tab patientsTab;
     @FXML
     private Tab dentistsTab;
+    @FXML private Tab branchesTab;
+    @FXML private BranchesController branchesController;
 
     @FXML
     private AppointmentsController appointmentsController;
@@ -60,6 +62,8 @@ public class MainController {
                 patientsController.refresh();
             } else if (newTab == dentistsTab) {
                 dentistsController.refresh();
+            } else if (newTab == branchesTab) {
+                branchesController.refresh();
             }
         });
     }

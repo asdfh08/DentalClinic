@@ -11,6 +11,21 @@
 DROP TABLE IF EXISTS appointments CASCADE;
 DROP TABLE IF EXISTS patients CASCADE;
 DROP TABLE IF EXISTS dentists CASCADE;
+DROP TABLE IF EXISTS branches CASCADE;
+
+-- Создание четвёртой таблицы для новой демонстрационной базы.
+
+CREATE TABLE IF NOT EXISTS branches (
+ id SERIAL PRIMARY KEY,
+ name VARCHAR(120) NOT NULL CHECK (char_length(trim(name)) BETWEEN 3 AND 120),
+ address VARCHAR(255) NOT NULL CHECK (char_length(trim(address)) BETWEEN 5 AND 255),
+ phone VARCHAR(20) NOT NULL CHECK (phone ~ '^\+?[0-9]{10,15}$'),
+ UNIQUE(name, address)
+);
+
+
+
+
 
 -- ---------------------------------------------------------------------
 -- Таблица 1: пациенты (участник предметной области)
@@ -39,6 +54,7 @@ CREATE TABLE dentists
     phone          VARCHAR(20)  NOT NULL UNIQUE,
     specialization VARCHAR(60)  NOT NULL,
     cabinet        INTEGER      NOT NULL,
+    branch_id INTEGER REFERENCES branches(id) ON DELETE RESTRICT,
 
     CONSTRAINT chk_dentists_name_length CHECK (char_length(trim(full_name)) >= 3),
     CONSTRAINT chk_dentists_cabinet CHECK (cabinet BETWEEN 1 AND 500),
@@ -178,3 +194,9 @@ FROM appointments a
          JOIN patients p ON p.id = a.patient_id
          JOIN dentists d ON d.id = a.dentist_id
 ORDER BY a.appointment_time;
+
+INSERT INTO branches(name,address,phone) VALUES
+ ('Центральный', 'Москва, ул. Садовая, д. 10', '+74951234567'),
+ ('Северный', 'Москва, ул. Северная, д. 25', '+74957654321');
+UPDATE dentists SET branch_id = CASE WHEN id <= 2 THEN 1 ELSE 2 END;
+CREATE INDEX idx_dentists_branch ON dentists(branch_id);

@@ -3,7 +3,16 @@ package ru.mirea.dentalclinic.fx.controller;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ComboBox;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import ru.mirea.dentalclinic.fx.Combos;
+import ru.mirea.dentalclinic.fx.CreationDialogs;
+import java.util.List;
+import java.util.Locale;
 import javafx.scene.control.Label;
+import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.stage.Window;
@@ -33,6 +42,9 @@ public class PatientsController {
     private final ObservableList<Patient> patients = FXCollections.observableArrayList();
     private final ObservableList<Appointment> patientAppointments = FXCollections.observableArrayList();
 
+    private final FilteredList<Patient> filtered = new FilteredList<>(patients, value -> true);
+    @FXML private TextField searchField;
+    @FXML private ComboBox<AgeCategory> categoryFilter;
     @FXML
     private Label patientsCountLabel;
     @FXML
@@ -73,13 +85,19 @@ public class PatientsController {
 
     @FXML
     private void initialize() {
+        deleteButton.disableProperty().bind(patientsTable.getSelectionModel().selectedItemProperty().isNull());
         TableColumns.value(nameColumn, Patient::getFullName);
         TableColumns.value(phoneColumn, Patient::getPhone);
         TableColumns.value(emailColumn, patient -> patient.getEmail() == null ? "" : patient.getEmail());
         TableColumns.date(birthDateColumn, Patient::getBirthDate);
         TableColumns.value(ageColumn, Patient::getAge);
         TableColumns.titled(categoryColumn, Patient::getAgeCategory, AgeCategory::getTitle);
-        patientsTable.setItems(patients);
+        SortedList<Patient> sorted = new SortedList<>(filtered);
+        sorted.comparatorProperty().bind(patientsTable.comparatorProperty());
+        patientsTable.setItems(sorted);
+        Combos.withAll(categoryFilter, List.of(AgeCategory.values()), AgeCategory::getTitle, "Все возрасты");
+        searchField.textProperty().addListener((o, a, b) -> applyFilter());
+        categoryFilter.valueProperty().addListener((o, a, b) -> applyFilter());
         patientsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         TableColumns.dateTime(timeColumn, Appointment::getAppointmentTime);
@@ -100,7 +118,7 @@ public class PatientsController {
         Dialogs.run(window(), "Не удалось загрузить пациентов", () -> {
             Patient selected = patientsTable.getSelectionModel().getSelectedItem();
             patients.setAll(patientService.findAll());
-            patientsCountLabel.setText("Пациентов: " + patients.size());
+            applyFilter();
             if (selected != null) {
                 patients.stream()
                         .filter(patient -> patient.getId() == selected.getId())
@@ -133,5 +151,47 @@ public class PatientsController {
 
     private Window window() {
         return patientsTable.getScene() == null ? null : patientsTable.getScene().getWindow();
+    }
+
+    private void applyFilter() {
+        String query = searchField.getText().trim().toLowerCase(Locale.ROOT);
+        filtered.setPredicate(value -> (value.getFullName() + " " + value.getPhone() + " " + value.getEmail()).toLowerCase(Locale.ROOT).contains(query)
+                && (categoryFilter.getValue() == null || value.getAgeCategory() == categoryFilter.getValue()));
+        patientsCountLabel.setText("Показано " + filtered.size() + " из " + patients.size());
+        if (!filtered.contains(patientsTable.getSelectionModel().getSelectedItem())) {
+            patientsTable.getSelectionModel().clearSelection();
+            showAppointments(null);
+        }
+    }
+
+    @FXML private void onReset() {
+        searchField.clear();
+        categoryFilter.setValue(null);
+
+    }
+
+    @FXML private Button deleteButton;
+
+    @FXML private void onDelete() {
+        Patient selected = patientsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            Dialogs.info(window(), "Удаление", "Сначала выберите строку в таблице");
+            return;
+        }
+        Dialogs.run(window(), "Не удалось удалить", () -> {
+            String message = selected.getFullName();
+            message += "\nВместе с пациентом будет удалена история приёмов (" + patientService.countAppointments(selected.getId()) + "). При активных записях удаление запрещено.";
+            if (Dialogs.confirmDelete(window(), "Удалить выбранную запись?", message)) {
+                patientService.delete(selected.getId());
+                refresh();
+            }
+        });
+    }
+
+    @FXML private void onAdd() {
+        Dialogs.run(window(), "Не удалось открыть форму", () -> {
+            CreationDialogs.patient(window(), patientService);
+            refresh();
+        });
     }
 }

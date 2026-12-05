@@ -137,7 +137,12 @@ public class DentistView extends BaseView {
         }
         int cabinet = reader.readInt("Номер кабинета: ");
 
-        Dentist dentist = dentistService.create(fullName, phone, specialization, cabinet);
+        var branches = new ru.mirea.dentalclinic.service.BranchService(
+                new ru.mirea.dentalclinic.repository.BranchRepository()).findAll();
+        var branch = reader.readChoice("Выберите филиал:", branches,
+                ru.mirea.dentalclinic.model.Branch::toString);
+        if (branch == null) return;
+        Dentist dentist = dentistService.create(fullName, phone, specialization, cabinet, branch.id());
         System.out.println("Врач добавлен: " + dentist.describe());
     }
 

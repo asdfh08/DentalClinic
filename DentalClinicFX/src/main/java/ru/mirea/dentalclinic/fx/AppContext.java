@@ -19,6 +19,9 @@ import ru.mirea.dentalclinic.service.PatientService;
 import ru.mirea.dentalclinic.service.StatisticsService;
 
 import java.io.IOException;
+import ru.mirea.dentalclinic.fx.controller.BranchesController;
+import ru.mirea.dentalclinic.service.BranchService;
+import ru.mirea.dentalclinic.repository.BranchRepository;
 import java.net.URL;
 
 /**
@@ -79,6 +82,7 @@ public class AppContext {
 
     /** Фабрика контроллеров для FXMLLoader (в том числе для вложенных fx:include). */
     private Object createController(Class<?> type) {
+        if (type == BranchesController.class) return new BranchesController(new BranchService(new BranchRepository()));
         if (type == MainController.class) {
             return new MainController(this);
         }
