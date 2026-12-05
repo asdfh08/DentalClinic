@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:${random.uuid};MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+app:
+  clinic-zone: Europe/Moscow
+  permanent-delete-enabled: true
+  cookie-secure: false
+  max-page-size: 100
+  jwt:
+    secret-base64: TGr59eyEuc3HSe6gb2jI27andsEkwyTmSkDE+TirjeWDgnA6QzJLNEjNyQCmrKWx
+    issuer: dental-clinic-test
+    access-minutes: 15
+    refresh-days: 14
+  security:
+    max-failed-attempts: 3
+    lock-minutes: 15
+  bootstrap:
+    email: admin@example.org
+    name: Test Administrator
+    password: Test-Pass-12345!
+  cors:
+    allowed-origins: http://localhost:8080
